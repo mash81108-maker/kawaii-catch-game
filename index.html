@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kawaii Catch</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Fredoka', sans-serif;
+  background: #ffcfe3;
+}
+
+/* 🖼️ AAPKI NEW BACKGROUND PHOTO HERE */
+#game {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  
+  /* Aapki photo ka naam yahan automatically set kar diya hai 👇 */
+  background-image: url('1000117716.jpg'); 
+  
+  background-size: cover;      
+  background-position: center;    
+  overflow: hidden;
+}
+
+/* Animated Sakura Petals */
+.petal {
+  position: absolute;
+  top: -20px;
+  background: #ffb3c6;
+  opacity: 0.8;
+  border-radius: 50% 0 50% 50%;
+  transform: rotate(45deg);
+  animation: fall linear infinite;
+  z-index: 2;
+}
+
+@keyframes fall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 0.8; }
+  100% { transform: translateY(105vh) translateX(100px) rotate(720deg); opacity: 0.2; }
+}
+
+/* Game Elements Layer */
+.game-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+}
+
+/* Cute Cat Basket */
+#basket {
+  position: absolute;
+  bottom: 120px;
+  width: 120px;
+  height: 90px;
+  transition: transform 0.1s ease-out;
+  cursor: pointer;
+}
+
+/* Item Container with Motion Trails */
+.item-container {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 60px;
+}
+
+.item-trail {
+  width: 3px;
+  height: 40px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.7));
+  margin-bottom: -5px;
+}
+
+.item-graphic {
+  width: 55px;
+  height: 55px;
+  filter: drop-shadow(0px 4px 4px rgba(0,0,0,0.1));
+}
+
+/* UI Styling */
+.header-ui {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 10;
+}
+
+.score-container {
+  color: white;
+  text-shadow: 3px 3px 0px #d6477e, -1px -1px 0px #d6477e, 1px -1px 0px #d6477e, -1px 1px 0px #d6477e, 1px 1px 0px #d6477e;
+}
+
+#score {
+  font-size: 36px;
+  font-weight: 700;
+}
+
+#bestScore {
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff176;
+  text-shadow: 2px 2px 0px #b8376b;
+  margin-top: -2px;
+}
+
+.lives-container {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.heart-slot {
+  width: 35px;
+  height: 35px;
+  transition: transform 0.3s;
+}
+
+.heart-lost {
+  opacity: 0.3;
+  transform: scale(0.8);
+}
+
+.pause-btn {
+  width: 45px;
+  height: 45px;
+  background: #ff9ebb;
+  border: 4px solid white;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  cursor: pointer;
+}
+
+/* Bottom Controls Dashboard */
+.bottom-ui {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 15px 25px 25px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.4), transparent);
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 15px;
+}
+
+.action-btn {
+  width: 65px;
+  height: 65px;
+  background: #ff9ebb;
+  border: 4px solid white;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 5px 0px #d65882, 0 8px 10px rgba(0,0,0,0.15);
+  cursor: pointer;
+  transition: transform 0.05s;
+}
+
+.action-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0px #d65882, 0 3px 5px rgba(0,0,0,0.15);
+}
+
+.info-banner {
+  background: white;
+  padding: 8px 20px;
+  border-radius: 25px;
+  border: 3px solid #ffccd5;
+  color: #924068;
+  font-weight: 600;
+  font-size: 16px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Game Over Overlay */
+#gameOver {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(138, 43, 82, 0.6);
+  backdrop-filter: blur(5px);
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+  color: white;
+}
+
+.go-box {
+  background: white;
+  padding: 30px;
+  border-radius: 24px;
+  text-align: center;
+  border: 5px solid #ff9ebb;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  transform: scale(0.8);
+  animation: popIn 0.3s forwards;
+}
+
+@keyframes popIn {
+  to { transform: scale(1); }
+}
+
+.go-title {
+  color: #ff4da6;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.go-score {
+  color: #555;
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.restart-btn {
+  background: #ff4da6;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #b8236d;
+}
+
+.restart-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #b8236d;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+  <div class="game-layer">
+    <div class="header-ui">
+      <div class="score-container">
+        <div id="score">Score: 0</div>
+        <div id="bestScore">Best: 0</div>
+        <div class="lives-container" id="heartsRow"></div>
+      </div>
+      <div class="pause-btn">
+        <svg width="18" height="20" viewBox="0 0 18 22" fill="white"><rect width="5" height="22" rx="2"/><rect x="11" width="5" height="22" rx="2"/></svg>
+      </div>
+    </div>
+
+    <div id="basket">
+      <svg width="100%" height="100%" viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 20 25 L 10 2 Q 23 8 32 22 Z" fill="#fff" stroke="#ffccd5" stroke-width="3"/>
+        <path d="M 20 25 L 14 7 Q 22 12 28 22 Z" fill="#ffb6c1"/>
+        <path d="M 100 25 L 110 2 Q 97 8 88 22 Z" fill="#fff" stroke="#ffccd5" stroke-width="3"/>
+        <path d="M 100 25 L 106 7 Q 98 12 92 22 Z" fill="#ffb6c1"/>
+        <rect x="10" y="20" width="100" height="65" rx="20" fill="#ffffff" stroke="#e0a2be" stroke-width="3"/>
+        <path d="M 20 20 L 20 75 M 40 20 L 40 83 M 60 20 L 60 85 M 80 20 L 80 83 M 100 20 L 100 75" stroke="#ffe3ee" stroke-width="2"/>
+        <path d="M 12 35 L 108 35 M 10 52 L 110 52 M 12 68 L 108 68" stroke="#ffe3ee" stroke-width="2"/>
+        <rect x="5" y="16" width="110" height="12" rx="6" fill="#fff" stroke="#e0a2be" stroke-width="2"/>
+        <rect x="8" y="19" width="104" height="6" rx="3" fill="#ffccd5"/>
+        <circle cx="42" cy="50" r="3.5" fill="#443139"/>
+        <circle cx="78" cy="50" r="3.5" fill="#443139"/>
+        <ellipse cx="34" cy="56" rx="5" ry="3" fill="#ffb6c1" opacity="0.7"/>
+        <ellipse cx="86" cy="56" rx="5" ry="3" fill="#ffb6c1" opacity="0.7"/>
+        <path d="M 56 54 Q 60 58 60 54 Q 60 58 64 54" fill="transparent" stroke="#443139" stroke-width="2" stroke-linecap="round"/>
+        <g transform="translate(47, 10)">
+          <path d="M 0 8 Q -15 -5 -12 15 Q -5 10 0 8 Z" fill="#ff66a3" stroke="#fff" stroke-width="1.5"/>
+          <path d="M 26 8 Q 41 -5 38 15 Q 31 10 26 8 Z" fill="#ff66a3" stroke="#fff" stroke-width="1.5"/>
+          <rect x="0" y="4" width="26" height="10" rx="4" fill="#ff4da6" stroke="#fff" stroke-width="1.5"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="bottom-ui">
+      <div class="nav-buttons">
+        <div class="action-btn" id="btnLeft">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="white"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </div>
+        <div class="action-btn" id="btnRight">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="white"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+        </div>
+      </div>
+
+      <div class="info-banner">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#ff66a3"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        Catch cute things!
+      </div>
+
+      <div class="action-btn" style="background: #ff7597;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div id="gameOver">
+    <div class="go-box">
+      <div class="go-title">Game Over 💔</div>
+      <div class="go-score" id="finalScore">Your Score: 0</div>
+      <button class="restart-btn" onclick="resetGame()">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://telegram.org/js/games.js"></script>
+
+<script>
+const gameContainer = document.querySelector(".game-layer");
+const basket = document.getElementById("basket");
+const scoreText = document.getElementById("score");
+const bestScoreText = document.getElementById("bestScore");
+const heartsRow = document.getElementById("heartsRow");
+const gameOverText = document.getElementById("gameOver");
+const finalScoreText = document.getElementById("finalScore");
+
+let score = 0;
+let bestScore = localStorage.getItem("kawaii_best") || 0;
+let lives = 3;
+let gameOver = false;
+let basketX = window.innerWidth / 2 - 60;
+let speedMultiplier = 1;
+
+bestScoreText.innerText = "Best: " + bestScore;
+
+// SVGs Vectors for Items
+const itemVectors = [
+  `<svg class="item-graphic" viewBox="0 0 60 60"><circle cx="30" cy="32" r="20" fill="white" stroke="#ffb6c1" stroke-width="2"/><path d="M15 18 L6 2 Q18 6 22 15 Z" fill="white"/><path d="M45 18 L54 2 Q42 6 38 15 Z" fill="white"/><circle cx="22" cy="30" r="2.5" fill="#444"/><circle cx="38" cy="30" r="2.5" fill="#444"/><circle cx="17" cy="34" r="3" fill="#ffccd5"/><circle cx="43" cy="34" r="3" fill="#ffccd5"/><path d="M28 34 Q30 36 30 34 Q30 36 32 34" fill="none" stroke="#444" stroke-width="1.5"/></svg>`,
+  `<svg class="item-graphic" viewBox="0 0 60 60"><path d="M30 50 L26 46 C12 33 4 26 4 18 C4 11 9 6 16 6 C20 6 24 8 27 11 C30 8 34 6 38 6 C45 6 50 11 50 18 C50 26 42 33 28 46 Z" fill="#ff66a3" stroke="#fff" stroke-width="2"/><circle cx="22" cy="16" r="2" fill="#fff"/><circle cx="38" cy="16" r="2" fill="#fff"/><path d="M27 22 Q30 24 33 22" fill="none" stroke="#fff" stroke-width="1.5"/></svg>`,
+  `<svg class="item-graphic" viewBox="0 0 60 60"><path d="M30 4 L38 21 L56 23 L43 35 L47 53 L30 44 L13 53 L17 35 L4 23 L22 21 Z" fill="#fff176" stroke="#f57f17" stroke-width="2"/><circle cx="24" cy="28" r="2" fill="#444"/><circle cx="36" cy="28" r="2" fill="#444"/><ellipse cx="30" cy="33" rx="3" ry="1.5" fill="#e57373"/></svg>`,
+  `<svg class="item-graphic" viewBox="0 0 60 60"><path d="M20 15 L40 15 L36 48 L24 48 Z" fill="#f0c294" stroke="#795548" stroke-width="2"/><rect x="18" y="11" width="24" height="4" rx="2" fill="#fff" stroke="#795548"/><rect x="28" y="2" width="4" height="12" fill="#ff4081"/><circle cx="26" cy="40" r="2.5" fill="#000"/><circle cx="34" cy="42" r="2.5" fill="#000"/><circle cx="30" cy="38" r="2.5" fill="#000"/><circle cx="33" cy="35" r="2.5" fill="#000"/><circle cx="27" cy="33" r="2.5" fill="#000"/></svg>`,
+  `<svg class="item-graphic" viewBox="0 0 60 60"><rect x="28" y="10" width="4" height="45" rx="2" fill="#d7ccc8"/><circle cx="30" cy="18" r="9" fill="#ffcdd2"/><circle cx="30" cy="30" r="9" fill="#f5f5f5"/><circle cx="30" cy="42" r="9" fill="#c8e6c9"/></svg>`
+];
+
+function renderHearts() {
+  heartsRow.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    heartsRow.innerHTML += `
+      <svg class="heart-slot ${i >= lives ? 'heart-lost' : ''}" viewBox="0 0 24 24" fill="#ff4da6">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>`;
+  }
+}
+renderHearts();
+
+function updateBasketPosition() {
+  basketX = Math.max(0, Math.min(window.innerWidth - 120, basketX));
+  basket.style.left = basketX + "px";
+}
+updateBasketPosition();
+
+let moveInterval;
+function startMove(dir) {
+  if (gameOver) return;
+  clearInterval(moveInterval);
+  moveInterval = setInterval(() => {
+    basketX += dir * 10;
+    updateBasketPosition();
+  }, 20);
+}
+function stopMove() {
+  clearInterval(moveInterval);
+}
+
+document.getElementById("btnLeft").addEventListener("mousedown", () => startMove(-1));
+document.getElementById("btnLeft").addEventListener("touchstart", (e) => { e.preventDefault(); startMove(-1); });
+document.getElementById("btnRight").addEventListener("mousedown", () => startMove(1));
+document.getElementById("btnRight").addEventListener("touchstart", (e) => { e.preventDefault(); startMove(1); });
+
+window.addEventListener("mouseup", stopMove);
+window.addEventListener("touchend", stopMove);
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") basketX -= 35;
+  if (e.key === "ArrowRight") basketX += 35;
+  updateBasketPosition();
+});
+
+document.addEventListener("touchmove", (e) => {
+  if(e.touches[0].clientY > window.innerHeight - 220) return; 
+  basketX = e.touches[0].clientX - 60;
+  updateBasketPosition();
+});
+
+function createItem() {
+  if (gameOver) return;
+
+  let container = document.createElement("div");
+  container.classList.add("item-container");
+  
+  let randomGraphic = itemVectors[Math.floor(Math.random() * itemVectors.length)];
+  container.innerHTML = `<div class="item-trail"></div>` + randomGraphic;
+  
+  container.style.left = Math.random() * (window.innerWidth - 60) + "px";
+  container.style.top = "-70px";
+  gameContainer.appendChild(container);
+
+  let topPos = -70;
+  let fallSpeed = (2 + Math.random() * 1.5) * speedMultiplier; 
+
+  let fall = setInterval(() => {
+    if (gameOver) {
+      clearInterval(fall);
+      container.remove();
+      return;
+    }
+
+    topPos += fallSpeed;
+    container.style.top = topPos + "px";
+
+    let itemRect = container.getBoundingClientRect();
+    let basketRect = basket.getBoundingClientRect();
+
+    if (
+      itemRect.bottom >= basketRect.top + 15 &&
+      itemRect.bottom <= basketRect.bottom &&
+      itemRect.right > basketRect.left + 10 &&
+      itemRect.left < basketRect.right - 10
+    ) {
+      score++;
+      scoreText.innerText = "Score: " + score;
+      
+      if(score % 10 === 0) speedMultiplier += 0.04; 
+
+      basket.style.transform = "scale(1.1, 0.9)";
+      setTimeout(() => basket.style.transform = "scale(1)", 100);
+
+      container.remove();
+      clearInterval(fall);
+    }
+
+    if (topPos > window.innerHeight - 150) {
+      lives--;
+      renderHearts();
+      container.remove();
+      clearInterval(fall);
+
+      if (lives <= 0) endGame();
+    }
+  }, 25); 
+}
+
+let spawnTimer = setInterval(createItem, 1800); 
+
+function endGame() {
+  gameOver = true;
+  clearInterval(spawnTimer);
+  
+  if (score > bestScore) {
+    bestScore = score;
+    localStorage.setItem("kawaii_best", bestScore);
+    bestScoreText.innerText = "Best: " + bestScore;
+  }
+
+  finalScoreText.innerText = "Your Score: " + score;
+  gameOverText.style.display = "flex";
+
+  try {
+    if (window.TelegramGameProxy) {
+      TelegramGameProxy.postScore(score);
+    }
+  } catch (e) {}
+}
+
+function resetGame() {
+  score = 0;
+  lives = 3;
+  speedMultiplier = 1;
+  gameOver = false;
+  scoreText.innerText = "Score: 0";
+  gameOverText.style.display = "none";
+  renderHearts();
+  basketX = window.innerWidth / 2 - 60;
+  updateBasketPosition();
+  
+  clearInterval(spawnTimer);
+  spawnTimer = setInterval(createItem, 1800);
+}
+
+function createPetal() {
+  let p = document.createElement("div");
+  p.classList.add("petal");
+  p.style.left = Math.random() * window.innerWidth + "px";
+  let size = 8 + Math.random() * 10;
+  p.style.width = size + "px";
+  p.style.height = size + "px";
+  p.style.animationDuration = (4 + Math.random() * 5) + "s";
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 8000);
+}
+setInterval(createPetal, 400);
+</script>
+
+</body>
+</html>
